@@ -1,0 +1,41 @@
+name: Prueba de conexión con IBKR
+
+# A mano, en cualquier día y hora. Entra con la cuenta de práctica, lee la cuenta y los contratos.
+# No calcula señales ni manda órdenes.
+on:
+  workflow_dispatch:
+
+jobs:
+  conexion:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -q -r requirements.txt
+      - name: Revisar secretos
+        env:
+          U: ${{ secrets.IBKR_USUARIO }}
+          C: ${{ secrets.IBKR_CLAVE }}
+        run: |
+          if [ -z "$U" ] || [ -z "$C" ]; then
+            echo "::error::Faltan los secretos IBKR_USUARIO / IBKR_CLAVE (Settings → Secrets and variables → Actions)."
+            exit 1
+          fi
+      - name: Levantar IB Gateway (cuenta de práctica)
+        env:
+          TWS_USERID: ${{ secrets.IBKR_USUARIO }}
+          TWS_PASSWORD: ${{ secrets.IBKR_CLAVE }}
+          IMAGEN: ${{ vars.IBGW_IMAGEN || 'ghcr.io/gnzsnz/ib-gateway:stable' }}
+        run: |
+          docker run -d --name ibgw -p 127.0.0.1:4002:4002 \
+            -e TWS_USERID -e TWS_PASSWORD -e TRADING_MODE=paper -e READ_ONLY_API=no \
+            -e TIME_ZONE=America/New_York -e TWOFA_TIMEOUT_ACTION=exit "$IMAGEN"
+      - name: Probar conexión
+        run: python -m sistema.operar --conexion
+      - name: Mensajes de IB Gateway
+        if: always()
+        run: docker logs ibgw 2>&1 | grep -iE "login|error|connect|second factor|2fa|trading mode|api|version" | grep -viE "password" | tail -60 || true

@@ -1,0 +1,101 @@
+name: Operar
+
+# GitHub programa en UTC y puede retrasarse: hay varias corridas por la tarde y sistema/horario.py
+# decide con la hora de Nueva York cuál opera (verano e invierno, y días de cierre a las 13:00).
+on:
+  schedule:
+    - cron: "12 19 * * 1-5"   # 15:12 NY en horario de verano
+    - cron: "30 19 * * 1-5"   # respaldo (verano)
+    - cron: "12 20 * * 1-5"   # 15:12 NY en horario de invierno
+    - cron: "30 20 * * 1-5"   # respaldo (invierno)
+    - cron: "12 16 * * 1-5"   # días de cierre anticipado (verano)
+    - cron: "12 17 * * 1-5"   # días de cierre anticipado (invierno)
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: "revisar = calcula y muestra órdenes sin enviarlas; normal = opera de verdad (en la cuenta de práctica)"
+        type: choice
+        options: [revisar, normal]
+        default: revisar
+
+concurrency:
+  group: operar
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  operar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: ¿Toca operar?
+        id: horario
+        run: python3 sistema/horario.py ${{ github.event_name == 'workflow_dispatch' && '--forzar' || '' }}
+
+      - name: Esperar a la hora de arrancar IB Gateway
+        if: steps.horario.outputs.toca == 'si' && steps.horario.outputs.espera != '0'
+        run: sleep ${{ steps.horario.outputs.espera }}
+
+      - uses: actions/setup-python@v5
+        if: steps.horario.outputs.toca == 'si'
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Instalar
+        if: steps.horario.outputs.toca == 'si'
+        run: pip install -q -r requirements.txt
+
+      - name: Revisar secretos
+        if: steps.horario.outputs.toca == 'si'
+        env:
+          U: ${{ secrets.IBKR_USUARIO }}
+          C: ${{ secrets.IBKR_CLAVE }}
+        run: |
+          if [ -z "$U" ] || [ -z "$C" ]; then
+            echo "::error::Faltan los secretos IBKR_USUARIO / IBKR_CLAVE (Settings → Secrets and variables → Actions)."
+            exit 1
+          fi
+
+      - name: Levantar IB Gateway (cuenta de práctica)
+        if: steps.horario.outputs.toca == 'si'
+        env:
+          TWS_USERID: ${{ secrets.IBKR_USUARIO }}
+          TWS_PASSWORD: ${{ secrets.IBKR_CLAVE }}
+          IMAGEN: ${{ vars.IBGW_IMAGEN || 'ghcr.io/gnzsnz/ib-gateway:stable' }}
+        run: |
+          docker run -d --name ibgw -p 127.0.0.1:4002:4002 \
+            -e TWS_USERID -e TWS_PASSWORD -e TRADING_MODE=paper -e READ_ONLY_API=no \
+            -e TIME_ZONE=America/New_York -e TWOFA_TIMEOUT_ACTION=exit "$IMAGEN"
+
+      - name: Operar
+        if: steps.horario.outputs.toca == 'si'
+        env:
+          CAPITAL_USD: ${{ vars.CAPITAL_USD }}
+          BOT_PAUSA: ${{ vars.BOT_PAUSA }}
+          DINERO_REAL: ${{ vars.DINERO_REAL }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python -m sistema.operar ${{ inputs.modo == 'revisar' && '--revisar --ahora' || '' }}
+
+      - name: Mensajes de IB Gateway (si algo falló)
+        if: failure() && steps.horario.outputs.toca == 'si'
+        run: docker logs ibgw 2>&1 | grep -iE "login|error|connect|second factor|2fa|trading mode|api" | grep -viE "password" | tail -60 || true
+
+      - name: Guardar resultados en el repositorio
+        if: always() && steps.horario.outputs.toca == 'si' && inputs.modo != 'revisar'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add datos/bot datos/mercado 2>/dev/null || true
+          if git diff --cached --quiet; then echo "Sin cambios que guardar"; exit 0; fi
+          git commit -q -m "Bot: sesión del $(TZ=America/New_York date +%F)"
+          for i in 1 2 3 4 5; do
+            git pull -q --rebase && git push -q && exit 0
+            sleep $((i * 5))
+          done
+          exit 1

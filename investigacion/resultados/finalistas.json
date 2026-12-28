@@ -1,0 +1,15 @@
+{
+ "_nota": "Congelado con datos de 1986-2009 (rondas A, B y C) ANTES de mirar 2010-2026. Regla fijada antes de correr la ronda C: mayor CAGR con caída máxima mejor que -40 % y peor año mejor que -30 %. A es la que se operará salvo que falle la validación (caída peor que -50 %). B es la variante más conservadora, solo como referencia.",
+ "A": {"nombre": "Tendencia + reversión en ambos índices + refugio TLT", "escala": 1.0, "refugio": "TLT", "empujon": "ambos",
+       "diseno_1986_2009": {"CAGR": 19.7, "DD": -39.5, "Sharpe": 0.66, "Peor_anio": -19.9, "Ordenes_anio": 74.3}},
+ "B": {"nombre": "Tendencia + reversión solo en S&P + refugio TLT", "escala": 1.0, "refugio": "TLT", "empujon": "spx",
+       "diseno_1986_2009": {"CAGR": 19.2, "DD": -33.1, "Sharpe": 0.67, "Peor_anio": -17.2, "Ordenes_anio": 53.5}},
+ "reglas": {
+   "tendencia_sp500": "precio total del S&P (SPY ajustado) vs SMA 200 con banda 4 %: entra arriba de SMA×1.04, sale abajo de SMA×0.96",
+   "tendencia_nasdaq": "precio total del Nasdaq-100 (QQQ ajustado) vs SMA 100 con banda 2 %; 2x si la volatilidad de 20 días < 20 %, si no 1x",
+   "reversion": "RSI(2) del S&P < 10 con el S&P arriba de su SMA 200: suma +1x al S&P (y al Nasdaq en A) hasta que cierre arriba del máximo de ayer o pasen 10 días",
+   "refugio": "lo que no está en acciones va a TLT si TLT está arriba de su SMA 200; si no, a BIL",
+   "pesos": "50 % S&P / 50 % Nasdaq; exposición redondeada a 0.5x y repartida entre ETFs 1x/2x/3x adyacentes",
+   "ejecucion": "señal con el precio de minutos antes del cierre y orden al cierre (MOC); tolerancia de desviación 5 pp"
+ }
+}
