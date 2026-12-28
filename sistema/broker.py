@@ -172,7 +172,7 @@ class BrokerIBKR:
         if simbolo not in self._contratos:
             c = Stock(simbolo, "SMART", "USD")
             q = self.ib.qualifyContracts(c)
-            if not q:
+            if not q or q[0] is None:
                 raise RuntimeError(f"IBKR no reconoce {simbolo}")
             self._contratos[simbolo] = q[0]
         return self._contratos[simbolo]
