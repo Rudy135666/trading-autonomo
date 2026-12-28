@@ -1,50 +1,54 @@
 ticker,nombre,sector,sp500,nasdaq100,actualizado
 A,Agilent Technologies,Health Care,True,False,2026-12-28
-AAPL,Apple Inc.,Information Technology,True,False,2026-12-28
+AAPL,Apple Inc.,Information Technology,True,True,2026-12-28
 ABBV,AbbVie,Health Care,True,False,2026-12-28
-ABNB,Airbnb,Consumer Discretionary,True,False,2026-12-28
+ABNB,Airbnb,Consumer Discretionary,True,True,2026-12-28
 ABT,Abbott Laboratories,Health Care,True,False,2026-12-28
 ACGL,Arch Capital Group,Financials,True,False,2026-12-28
 ACN,Accenture,Information Technology,True,False,2026-12-28
-ADBE,Adobe Inc.,Information Technology,True,False,2026-12-28
-ADI,Analog Devices,Information Technology,True,False,2026-12-28
+ADBE,Adobe Inc.,Information Technology,True,True,2026-12-28
+ADI,Analog Devices,Information Technology,True,True,2026-12-28
 ADM,Archer Daniels Midland,Consumer Staples,True,False,2026-12-28
-ADP,Automatic Data Processing,Industrials,True,False,2026-12-28
-ADSK,Autodesk,Information Technology,True,False,2026-12-28
+ADP,Automatic Data Processing,Industrials,True,True,2026-12-28
+ADSK,Autodesk,Information Technology,True,True,2026-12-28
 AEE,Ameren,Utilities,True,False,2026-12-28
-AEP,American Electric Power,Utilities,True,False,2026-12-28
+AEP,American Electric Power,Utilities,True,True,2026-12-28
 AFL,Aflac,Financials,True,False,2026-12-28
 AIG,American International Group,Financials,True,False,2026-12-28
 AIZ,Assurant,Financials,True,False,2026-12-28
 AJG,Arthur J. Gallagher & Co.,Financials,True,False,2026-12-28
 AKAM,Akamai Technologies,Information Technology,True,False,2026-12-28
+ALAB,Astera Labs,Technology,False,True,2026-12-28
 ALB,Albemarle Corporation,Materials,True,False,2026-12-28
 ALGN,Align Technology,Health Care,True,False,2026-12-28
 ALL,Allstate,Financials,True,False,2026-12-28
 ALLE,Allegion,Industrials,True,False,2026-12-28
-AMAT,Applied Materials,Information Technology,True,False,2026-12-28
+AMAT,Applied Materials,Information Technology,True,True,2026-12-28
 AMCR,Amcor,Materials,True,False,2026-12-28
-AMD,Advanced Micro Devices,Information Technology,True,False,2026-12-28
+AMD,Advanced Micro Devices,Information Technology,True,True,2026-12-28
 AME,Ametek,Industrials,True,False,2026-12-28
-AMGN,Amgen,Health Care,True,False,2026-12-28
+AMGN,Amgen,Health Care,True,True,2026-12-28
 AMP,Ameriprise Financial,Financials,True,False,2026-12-28
 AMT,American Tower,Real Estate,True,False,2026-12-28
-AMZN,Amazon,Consumer Discretionary,True,False,2026-12-28
+AMZN,Amazon,Consumer Discretionary,True,True,2026-12-28
 ANET,Arista Networks,Information Technology,True,False,2026-12-28
+ANT,Anthropic,Technology,False,True,2026-12-28
 AON,Aon plc,Financials,True,False,2026-12-28
 AOS,A. O. Smith,Industrials,True,False,2026-12-28
 APA,APA Corporation,Energy,True,False,2026-12-28
 APD,Air Products,Materials,True,False,2026-12-28
 APH,Amphenol,Information Technology,True,False,2026-12-28
 APO,Apollo Global Management,Financials,True,False,2026-12-28
-APP,AppLovin,Communication Services,True,False,2026-12-28
+APP,AppLovin,Communication Services,True,True,2026-12-28
 APTV,Aptiv,Consumer Discretionary,True,False,2026-12-28
 ARES,Ares Management,Financials,True,False,2026-12-28
+ARM,Arm Holdings,Technology,False,True,2026-12-28
+ASML,ASML Holding,Technology,False,True,2026-12-28
 ATO,Atmos Energy,Utilities,True,False,2026-12-28
-AVGO,Broadcom,Information Technology,True,False,2026-12-28
+AVGO,Broadcom,Information Technology,True,True,2026-12-28
 AVY,Avery Dennison,Materials,True,False,2026-12-28
 AWK,American Water Works,Utilities,True,False,2026-12-28
-AXON,Axon Enterprise,Industrials,True,False,2026-12-28
+AXON,Axon Enterprise,Industrials,True,True,2026-12-28
 AXP,American Express,Financials,True,False,2026-12-28
 AZO,AutoZone,Consumer Discretionary,True,False,2026-12-28
 BA,Boeing,Industrials,True,False,2026-12-28
@@ -58,8 +62,8 @@ BEN,Franklin Resources,Financials,True,False,2026-12-28
 BF-B,Brown–Forman,Consumer Staples,True,False,2026-12-28
 BG,Bunge Global,Consumer Staples,True,False,2026-12-28
 BIIB,Biogen,Health Care,True,False,2026-12-28
-BKNG,Booking Holdings,Consumer Discretionary,True,False,2026-12-28
-BKR,Baker Hughes,Energy,True,False,2026-12-28
+BKNG,Booking Holdings,Consumer Discretionary,True,True,2026-12-28
+BKR,Baker Hughes,Energy,True,True,2026-12-28
 BLK,BlackRock,Financials,True,False,2026-12-28
 BMY,Bristol Myers Squibb,Health Care,True,False,2026-12-28
 BNY,BNY Mellon,Financials,True,False,2026-12-28
@@ -77,11 +81,12 @@ CAT,Caterpillar Inc.,Industrials,True,False,2026-12-28
 CB,Chubb Limited,Financials,True,False,2026-12-28
 CBOE,Cboe Global Markets,Financials,True,False,2026-12-28
 CBRE,CBRE Group,Real Estate,True,False,2026-12-28
+CCEP,Coca-Cola Europacific Partners,Consumer Staples,False,True,2026-12-28
 CCI,Crown Castle,Real Estate,True,False,2026-12-28
 CCL,Carnival Corporation,Consumer Discretionary,True,False,2026-12-28
-CDNS,Cadence Design Systems,Information Technology,True,False,2026-12-28
+CDNS,Cadence Design Systems,Information Technology,True,True,2026-12-28
 CDW,CDW Corporation,Information Technology,True,False,2026-12-28
-CEG,Constellation Energy,Utilities,True,False,2026-12-28
+CEG,Constellation Energy,Utilities,True,True,2026-12-28
 CF,CF Industries,Materials,True,False,2026-12-28
 CFG,Citizens Financial Group,Financials,True,False,2026-12-28
 CHD,Church & Dwight,Consumer Staples,True,False,2026-12-28
@@ -92,7 +97,7 @@ CIEN,Ciena,Information Technology,True,False,2026-12-28
 CINF,Cincinnati Financial,Financials,True,False,2026-12-28
 CL,Colgate-Palmolive,Consumer Staples,True,False,2026-12-28
 CLX,Clorox,Consumer Staples,True,False,2026-12-28
-CMCSA,Comcast,Communication Services,True,False,2026-12-28
+CMCSA,Comcast,Communication Services,True,True,2026-12-28
 CME,CME Group,Financials,True,False,2026-12-28
 CMG,Chipotle Mexican Grill,Consumer Discretionary,True,False,2026-12-28
 CMI,Cummins,Industrials,True,False,2026-12-28
@@ -105,27 +110,27 @@ COIN,Coinbase,Financials,True,False,2026-12-28
 COO,Cooper Companies (The),Health Care,True,False,2026-12-28
 COP,ConocoPhillips,Energy,True,False,2026-12-28
 COR,Cencora,Health Care,True,False,2026-12-28
-COST,Costco,Consumer Staples,True,False,2026-12-28
+COST,Costco,Consumer Staples,True,True,2026-12-28
 CPAY,Corpay,Financials,True,False,2026-12-28
-CPRT,Copart,Industrials,True,False,2026-12-28
+CPRT,Copart,Industrials,True,True,2026-12-28
 CPT,Camden Property Trust,Real Estate,True,False,2026-12-28
 CRH,CRH plc,Materials,True,False,2026-12-28
 CRL,Charles River Laboratories,Health Care,True,False,2026-12-28
 CRM,Salesforce,Information Technology,True,False,2026-12-28
-CRWD,CrowdStrike,Information Technology,True,False,2026-12-28
-CSCO,Cisco,Information Technology,True,False,2026-12-28
+CRWD,CrowdStrike,Information Technology,True,True,2026-12-28
+CSCO,Cisco,Information Technology,True,True,2026-12-28
 CSGP,CoStar Group,Real Estate,True,False,2026-12-28
-CSX,CSX Corporation,Industrials,True,False,2026-12-28
-CTAS,Cintas,Industrials,True,False,2026-12-28
+CSX,CSX Corporation,Industrials,True,True,2026-12-28
+CTAS,Cintas,Industrials,True,True,2026-12-28
 CTSH,Cognizant,Information Technology,True,False,2026-12-28
 CVNA,Carvana,Consumer Discretionary,True,False,2026-12-28
 CVS,CVS Health,Health Care,True,False,2026-12-28
 CVX,Chevron Corporation,Energy,True,False,2026-12-28
 D,Dominion Energy,Utilities,True,False,2026-12-28
 DAL,Delta Air Lines,Industrials,True,False,2026-12-28
-DASH,DoorDash,Consumer Discretionary,True,False,2026-12-28
+DASH,DoorDash,Consumer Discretionary,True,True,2026-12-28
 DD,DuPont,Industrials,True,False,2026-12-28
-DDOG,Datadog,Information Technology,True,False,2026-12-28
+DDOG,Datadog,Information Technology,True,True,2026-12-28
 DE,Deere & Company,Industrials,True,False,2026-12-28
 DECK,Deckers Brands,Consumer Discretionary,True,False,2026-12-28
 DELL,Dell Technologies,Information Technology,True,False,2026-12-28
@@ -167,19 +172,20 @@ ETN,Eaton Corporation,Industrials,True,False,2026-12-28
 ETR,Entergy,Utilities,True,False,2026-12-28
 EVRG,Evergy,Utilities,True,False,2026-12-28
 EW,Edwards Lifesciences,Health Care,True,False,2026-12-28
-EXC,Exelon,Utilities,True,False,2026-12-28
+EXC,Exelon,Utilities,True,True,2026-12-28
 EXE,Expand Energy,Energy,True,False,2026-12-28
 EXPD,Expeditors International,Industrials,True,False,2026-12-28
 EXPE,Expedia Group,Consumer Discretionary,True,False,2026-12-28
 EXR,Extra Space Storage,Real Estate,True,False,2026-12-28
 F,Ford Motor Company,Consumer Discretionary,True,False,2026-12-28
-FANG,Diamondback Energy,Energy,True,False,2026-12-28
-FAST,Fastenal,Industrials,True,False,2026-12-28
+FANG,Diamondback Energy,Energy,True,True,2026-12-28
+FAST,Fastenal,Industrials,True,True,2026-12-28
 FCX,Freeport-McMoRan,Materials,True,False,2026-12-28
 FDS,FactSet,Financials,True,False,2026-12-28
 FDX,FedEx,Industrials,True,False,2026-12-28
 FDXF,FedEx Freight,Industrials,True,False,2026-12-28
 FE,FirstEnergy,Utilities,True,False,2026-12-28
+FER,Ferrovial,Industrials,False,True,2026-12-28
 FERG,Ferguson Enterprises,Industrials,True,False,2026-12-28
 FFIV,"F5, Inc.",Information Technology,True,False,2026-12-28
 FICO,Fair Isaac,Information Technology,True,False,2026-12-28
@@ -192,22 +198,22 @@ FOX,Fox Corporation (Class B),Communication Services,True,False,2026-12-28
 FOXA,Fox Corporation (Class A),Communication Services,True,False,2026-12-28
 FRT,Federal Realty Investment Trust,Real Estate,True,False,2026-12-28
 FSLR,First Solar,Information Technology,True,False,2026-12-28
-FTNT,Fortinet,Information Technology,True,False,2026-12-28
+FTNT,Fortinet,Information Technology,True,True,2026-12-28
 FTV,Fortive,Industrials,True,False,2026-12-28
 GD,General Dynamics,Industrials,True,False,2026-12-28
 GDDY,GoDaddy,Information Technology,True,False,2026-12-28
 GE,GE Aerospace,Industrials,True,False,2026-12-28
-GEHC,GE HealthCare,Health Care,True,False,2026-12-28
+GEHC,GE HealthCare,Health Care,True,True,2026-12-28
 GEN,Gen Digital,Information Technology,True,False,2026-12-28
 GEV,GE Vernova,Industrials,True,False,2026-12-28
-GILD,Gilead Sciences,Health Care,True,False,2026-12-28
+GILD,Gilead Sciences,Health Care,True,True,2026-12-28
 GIS,General Mills,Consumer Staples,True,False,2026-12-28
 GL,Globe Life,Financials,True,False,2026-12-28
 GLW,Corning Inc.,Information Technology,True,False,2026-12-28
-GM,General Motors,Consumer Discretionary,True,False,2026-12-28
+GM,General Motors,Consumer Discretionary,True,True,2026-12-28
 GNRC,Generac,Industrials,True,False,2026-12-28
-GOOG,Alphabet Inc. (Class C),Communication Services,True,False,2026-12-28
-GOOGL,Alphabet Inc. (Class A),Communication Services,True,False,2026-12-28
+GOOG,Alphabet Inc. (Class C),Communication Services,True,True,2026-12-28
+GOOGL,Alphabet Inc. (Class A),Communication Services,True,True,2026-12-28
 GPC,Genuine Parts Company,Consumer Discretionary,True,False,2026-12-28
 GPN,Global Payments,Financials,True,False,2026-12-28
 GRMN,Garmin,Consumer Discretionary,True,False,2026-12-28
@@ -220,9 +226,9 @@ HCA,HCA Healthcare,Health Care,True,False,2026-12-28
 HD,Home Depot (The),Consumer Discretionary,True,False,2026-12-28
 HIG,Hartford (The),Financials,True,False,2026-12-28
 HII,Huntington Ingalls Industries,Industrials,True,False,2026-12-28
-HLT,Hilton Worldwide,Consumer Discretionary,True,False,2026-12-28
-HON,Honeywell Technologies,Industrials,True,False,2026-12-28
-HONA,Honeywell Aerospace,Industrials,True,False,2026-12-28
+HLT,Hilton Worldwide,Consumer Discretionary,True,True,2026-12-28
+HON,Honeywell Technologies,Industrials,True,True,2026-12-28
+HONA,Honeywell Aerospace,Industrials,True,True,2026-12-28
 HOOD,Robinhood Markets,Financials,True,False,2026-12-28
 HPE,Hewlett Packard Enterprise,Information Technology,True,False,2026-12-28
 HPQ,HP Inc.,Information Technology,True,False,2026-12-28
@@ -236,19 +242,19 @@ HWM,Howmet Aerospace,Industrials,True,False,2026-12-28
 IBKR,Interactive Brokers,Financials,True,False,2026-12-28
 IBM,IBM,Information Technology,True,False,2026-12-28
 ICE,Intercontinental Exchange,Financials,True,False,2026-12-28
-IDXX,Idexx Laboratories,Health Care,True,False,2026-12-28
+IDXX,Idexx Laboratories,Health Care,True,True,2026-12-28
 IEX,IDEX Corporation,Industrials,True,False,2026-12-28
 IFF,International Flavors & Fragrances,Materials,True,False,2026-12-28
 ILMN,"Illumina, Inc.",Health Care,True,False,2026-12-28
 INCY,Incyte,Health Care,True,False,2026-12-28
-INTC,Intel,Information Technology,True,False,2026-12-28
-INTU,Intuit,Information Technology,True,False,2026-12-28
+INTC,Intel,Information Technology,True,True,2026-12-28
+INTU,Intuit,Information Technology,True,True,2026-12-28
 INVH,Invitation Homes,Real Estate,True,False,2026-12-28
 IP,International Paper,Materials,True,False,2026-12-28
 IQV,IQVIA,Health Care,True,False,2026-12-28
 IR,Ingersoll Rand,Industrials,True,False,2026-12-28
 IRM,Iron Mountain,Real Estate,True,False,2026-12-28
-ISRG,Intuitive Surgical,Health Care,True,False,2026-12-28
+ISRG,Intuitive Surgical,Health Care,True,True,2026-12-28
 IT,Gartner,Information Technology,True,False,2026-12-28
 ITW,Illinois Tool Works,Industrials,True,False,2026-12-28
 IVZ,Invesco,Financials,True,False,2026-12-28
@@ -259,14 +265,14 @@ JCI,Johnson Controls,Industrials,True,False,2026-12-28
 JKHY,Jack Henry & Associates,Financials,True,False,2026-12-28
 JNJ,Johnson & Johnson,Health Care,True,False,2026-12-28
 JPM,JPMorgan Chase,Financials,True,False,2026-12-28
-KDP,Keurig Dr Pepper,Consumer Staples,True,False,2026-12-28
+KDP,Keurig Dr Pepper,Consumer Staples,True,True,2026-12-28
 KEY,KeyCorp,Financials,True,False,2026-12-28
 KEYS,Keysight Technologies,Information Technology,True,False,2026-12-28
 KHC,Kraft Heinz,Consumer Staples,True,False,2026-12-28
 KIM,Kimco Realty,Real Estate,True,False,2026-12-28
 KKR,KKR & Co.,Financials,True,False,2026-12-28
-KLAC,KLA Corporation,Information Technology,True,False,2026-12-28
-KMB,Kimberly-Clark,Consumer Staples,True,False,2026-12-28
+KLAC,KLA Corporation,Information Technology,True,True,2026-12-28
+KMB,Kimberly-Clark,Consumer Staples,True,True,2026-12-28
 KMI,Kinder Morgan,Energy,True,False,2026-12-28
 KO,Coca-Cola Company (The),Consumer Staples,True,False,2026-12-28
 KR,Kroger,Consumer Staples,True,False,2026-12-28
@@ -276,14 +282,14 @@ LEN,Lennar,Consumer Discretionary,True,False,2026-12-28
 LH,Labcorp,Health Care,True,False,2026-12-28
 LHX,L3Harris,Industrials,True,False,2026-12-28
 LII,Lennox International,Industrials,True,False,2026-12-28
-LIN,Linde plc,Materials,True,False,2026-12-28
-LITE,Lumentum,Information Technology,True,False,2026-12-28
+LIN,Linde plc,Materials,True,True,2026-12-28
+LITE,Lumentum,Information Technology,True,True,2026-12-28
 LLY,Lilly (Eli),Health Care,True,False,2026-12-28
 LMT,Lockheed Martin,Industrials,True,False,2026-12-28
 LNG,Cheniere Energy,Energy,True,False,2026-12-28
 LNT,Alliant Energy,Utilities,True,False,2026-12-28
 LOW,Lowe's,Consumer Discretionary,True,False,2026-12-28
-LRCX,Lam Research,Information Technology,True,False,2026-12-28
+LRCX,Lam Research,Information Technology,True,True,2026-12-28
 LULU,Lululemon Athletica,Consumer Discretionary,True,False,2026-12-28
 LUV,Southwest Airlines,Industrials,True,False,2026-12-28
 LVS,Las Vegas Sands,Consumer Discretionary,True,False,2026-12-28
@@ -291,41 +297,45 @@ LYB,LyondellBasell,Materials,True,False,2026-12-28
 LYV,Live Nation Entertainment,Communication Services,True,False,2026-12-28
 MA,Mastercard,Financials,True,False,2026-12-28
 MAA,Mid-America Apartment Communities,Real Estate,True,False,2026-12-28
-MAR,Marriott International,Consumer Discretionary,True,False,2026-12-28
+MAR,Marriott International,Consumer Discretionary,True,True,2026-12-28
 MAS,Masco,Industrials,True,False,2026-12-28
 MCD,McDonald's,Consumer Discretionary,True,False,2026-12-28
 MCHP,Microchip Technology,Information Technology,True,False,2026-12-28
 MCK,McKesson,Health Care,True,False,2026-12-28
 MCO,Moody's Corporation,Financials,True,False,2026-12-28
-MDLZ,Mondelez International,Consumer Staples,True,False,2026-12-28
+MDLN,Medline Inc.,Health Care,False,True,2026-12-28
+MDLZ,Mondelez International,Consumer Staples,True,True,2026-12-28
 MDT,Medtronic,Health Care,True,False,2026-12-28
+MELI,Mercado Libre,Consumer Discretionary,False,True,2026-12-28
 MET,MetLife,Financials,True,False,2026-12-28
-META,Meta Platforms,Communication Services,True,False,2026-12-28
+META,Meta Platforms,Communication Services,True,True,2026-12-28
 MGM,MGM Resorts,Consumer Discretionary,True,False,2026-12-28
 MKC,McCormick & Company,Consumer Staples,True,False,2026-12-28
 MLM,Martin Marietta Materials,Materials,True,False,2026-12-28
 MMM,3M,Industrials,True,False,2026-12-28
-MNST,Monster Beverage,Consumer Staples,True,False,2026-12-28
+MNST,Monster Beverage,Consumer Staples,True,True,2026-12-28
 MO,Altria,Consumer Staples,True,False,2026-12-28
 MPC,Marathon Petroleum,Energy,True,False,2026-12-28
-MPWR,Monolithic Power Systems,Information Technology,True,False,2026-12-28
+MPWR,Monolithic Power Systems,Information Technology,True,True,2026-12-28
 MRK,Merck & Co.,Health Care,True,False,2026-12-28
-MRNA,Moderna,Health Care,True,False,2026-12-28
+MRNA,Moderna,Health Care,True,True,2026-12-28
 MRSH,Marsh McLennan,Financials,True,False,2026-12-28
-MRVL,Marvell Technology,Information Technology,True,False,2026-12-28
+MRVL,Marvell Technology,Information Technology,True,True,2026-12-28
 MS,Morgan Stanley,Financials,True,False,2026-12-28
 MSCI,MSCI,Financials,True,False,2026-12-28
-MSFT,Microsoft,Information Technology,True,False,2026-12-28
+MSFT,Microsoft,Information Technology,True,True,2026-12-28
 MSI,Motorola Solutions,Information Technology,True,False,2026-12-28
+MSTR,MicroStrategy,Technology,False,True,2026-12-28
 MTB,M&T Bank,Financials,True,False,2026-12-28
 MTD,Mettler Toledo,Health Care,True,False,2026-12-28
-MU,Micron Technology,Information Technology,True,False,2026-12-28
+MU,Micron Technology,Information Technology,True,True,2026-12-28
+NBIS,Nebius Group,Technology,False,True,2026-12-28
 NCLH,Norwegian Cruise Line Holdings,Consumer Discretionary,True,False,2026-12-28
 NDAQ,"Nasdaq, Inc.",Financials,True,False,2026-12-28
 NDSN,Nordson Corporation,Industrials,True,False,2026-12-28
 NEE,NextEra Energy,Utilities,True,False,2026-12-28
 NEM,Newmont,Materials,True,False,2026-12-28
-NFLX,Netflix,Communication Services,True,False,2026-12-28
+NFLX,Netflix,Communication Services,True,True,2026-12-28
 NI,NiSource,Utilities,True,False,2026-12-28
 NKE,"Nike, Inc.",Consumer Discretionary,True,False,2026-12-28
 NOC,Northrop Grumman,Industrials,True,False,2026-12-28
@@ -335,11 +345,11 @@ NSC,Norfolk Southern,Industrials,True,False,2026-12-28
 NTAP,NetApp,Information Technology,True,False,2026-12-28
 NTRS,Northern Trust,Financials,True,False,2026-12-28
 NUE,Nucor,Materials,True,False,2026-12-28
-NVDA,Nvidia,Information Technology,True,False,2026-12-28
+NVDA,Nvidia,Information Technology,True,True,2026-12-28
 NVR,"NVR, Inc.",Consumer Discretionary,True,False,2026-12-28
 NWS,News Corp (Class B),Communication Services,True,False,2026-12-28
 NWSA,News Corp (Class A),Communication Services,True,False,2026-12-28
-NXPI,NXP Semiconductors,Information Technology,True,False,2026-12-28
+NXPI,NXP Semiconductors,Information Technology,True,True,2026-12-28
 O,Realty Income,Real Estate,True,False,2026-12-28
 ODFL,Old Dominion,Industrials,True,False,2026-12-28
 OKE,Oneok,Energy,True,False,2026-12-28
@@ -347,16 +357,17 @@ OKTA,"Okta, Inc.",Information Technology,True,False,2026-12-28
 OMC,Omnicom Group,Communication Services,True,False,2026-12-28
 ON,ON Semiconductor,Information Technology,True,False,2026-12-28
 ORCL,Oracle Corporation,Information Technology,True,False,2026-12-28
-ORLY,O'Reilly Automotive,Consumer Discretionary,True,False,2026-12-28
+ORLY,O'Reilly Automotive,Consumer Discretionary,True,True,2026-12-28
 OTIS,Otis Worldwide,Industrials,True,False,2026-12-28
 OXY,Occidental Petroleum,Energy,True,False,2026-12-28
 P,Everpure,Information Technology,True,False,2026-12-28
-PANW,Palo Alto Networks,Information Technology,True,False,2026-12-28
-PAYX,Paychex,Industrials,True,False,2026-12-28
-PCAR,Paccar,Industrials,True,False,2026-12-28
+PANW,Palo Alto Networks,Information Technology,True,True,2026-12-28
+PAYX,Paychex,Industrials,True,True,2026-12-28
+PCAR,Paccar,Industrials,True,True,2026-12-28
 PCG,PG&E Corporation,Utilities,True,False,2026-12-28
+PDD,PDD Holdings,Technology,False,True,2026-12-28
 PEG,Public Service Enterprise Group,Utilities,True,False,2026-12-28
-PEP,PepsiCo,Consumer Staples,True,False,2026-12-28
+PEP,PepsiCo,Consumer Staples,True,True,2026-12-28
 PFE,Pfizer,Health Care,True,False,2026-12-28
 PFG,Principal Financial Group,Financials,True,False,2026-12-28
 PG,Procter & Gamble,Consumer Staples,True,False,2026-12-28
@@ -365,7 +376,7 @@ PH,Parker Hannifin,Industrials,True,False,2026-12-28
 PHM,PulteGroup,Consumer Discretionary,True,False,2026-12-28
 PKG,Packaging Corporation of America,Materials,True,False,2026-12-28
 PLD,Prologis,Real Estate,True,False,2026-12-28
-PLTR,Palantir Technologies,Information Technology,True,False,2026-12-28
+PLTR,Palantir Technologies,Information Technology,True,True,2026-12-28
 PM,Philip Morris International,Consumer Staples,True,False,2026-12-28
 PNC,PNC Financial Services,Financials,True,False,2026-12-28
 PNR,Pentair,Industrials,True,False,2026-12-28
@@ -378,29 +389,31 @@ PSA,Public Storage,Real Estate,True,False,2026-12-28
 PSX,Phillips 66,Energy,True,False,2026-12-28
 PTC,PTC Inc.,Information Technology,True,False,2026-12-28
 PWR,Quanta Services,Industrials,True,False,2026-12-28
-PYPL,PayPal,Financials,True,False,2026-12-28
+PYPL,PayPal,Financials,True,True,2026-12-28
 Q,Qnity Electronics,Information Technology,True,False,2026-12-28
-QCOM,Qualcomm,Information Technology,True,False,2026-12-28
+QCOM,Qualcomm,Information Technology,True,True,2026-12-28
 RCL,Royal Caribbean Group,Consumer Discretionary,True,False,2026-12-28
 RDDT,Reddit,Communication Services,True,False,2026-12-28
 REG,Regency Centers,Real Estate,True,False,2026-12-28
-REGN,Regeneron Pharmaceuticals,Health Care,True,False,2026-12-28
+REGN,Regeneron Pharmaceuticals,Health Care,True,True,2026-12-28
 RF,Regions Financial Corporation,Financials,True,False,2026-12-28
 RJF,Raymond James Financial,Financials,True,False,2026-12-28
+RKLB,Rocket Lab,Industrials,False,True,2026-12-28
 RKT,Rocket Companies,Financials,True,False,2026-12-28
 RL,Ralph Lauren Corporation,Consumer Discretionary,True,False,2026-12-28
 RMD,ResMed,Health Care,True,False,2026-12-28
 ROIV,Roivant Sciences,Health Care,True,False,2026-12-28
 ROK,Rockwell Automation,Industrials,True,False,2026-12-28
 ROL,"Rollins, Inc.",Industrials,True,False,2026-12-28
-ROP,Roper Technologies,Information Technology,True,False,2026-12-28
-ROST,Ross Stores,Consumer Discretionary,True,False,2026-12-28
+ROP,Roper Technologies,Information Technology,True,True,2026-12-28
+ROST,Ross Stores,Consumer Discretionary,True,True,2026-12-28
 RSG,Republic Services,Industrials,True,False,2026-12-28
 RTX,RTX Corporation,Industrials,True,False,2026-12-28
 RVTY,Revvity,Health Care,True,False,2026-12-28
 SBAC,SBA Communications,Real Estate,True,False,2026-12-28
-SBUX,Starbucks,Consumer Discretionary,True,False,2026-12-28
+SBUX,Starbucks,Consumer Discretionary,True,True,2026-12-28
 SCHW,Charles Schwab Corporation,Financials,True,False,2026-12-28
+SHOP,Shopify,Technology,False,True,2026-12-28
 SHW,Sherwin-Williams,Materials,True,False,2026-12-28
 SJM,J.M. Smucker Company (The),Consumer Staples,True,False,2026-12-28
 SKYD,Skydance,Communication Services,True,False,2026-12-28
@@ -408,17 +421,18 @@ SLB,Schlumberger,Energy,True,False,2026-12-28
 SMCI,Supermicro,Information Technology,True,False,2026-12-28
 SN,SharkNinja,Consumer Discretionary,True,False,2026-12-28
 SNA,Snap-on,Industrials,True,False,2026-12-28
-SNDK,Sandisk,Information Technology,True,False,2026-12-28
-SNPS,Synopsys,Information Technology,True,False,2026-12-28
+SNDK,Sandisk,Information Technology,True,True,2026-12-28
+SNPS,Synopsys,Information Technology,True,True,2026-12-28
 SO,Southern Company,Utilities,True,False,2026-12-28
 SOLV,Solventum,Health Care,True,False,2026-12-28
+SPCX,SpaceX,Telecommunications,False,True,2026-12-28
 SPG,Simon Property Group,Real Estate,True,False,2026-12-28
 SPGI,S&P Global,Financials,True,False,2026-12-28
 SRE,Sempra,Utilities,True,False,2026-12-28
 STE,Steris,Health Care,True,False,2026-12-28
 STLD,Steel Dynamics,Materials,True,False,2026-12-28
 STT,State Street Corporation,Financials,True,False,2026-12-28
-STX,Seagate Technology,Information Technology,True,False,2026-12-28
+STX,Seagate Technology,Information Technology,True,True,2026-12-28
 STZ,Constellation Brands,Consumer Staples,True,False,2026-12-28
 SW,Smurfit Westrock,Materials,True,False,2026-12-28
 SWK,Stanley Black & Decker,Industrials,True,False,2026-12-28
@@ -430,26 +444,27 @@ T,AT&T,Communication Services,True,False,2026-12-28
 TDG,TransDigm Group,Industrials,True,False,2026-12-28
 TDY,Teledyne Technologies,Information Technology,True,False,2026-12-28
 TEL,TE Connectivity,Information Technology,True,False,2026-12-28
-TER,Teradyne,Information Technology,True,False,2026-12-28
+TER,Teradyne,Information Technology,True,True,2026-12-28
 TFC,Truist Financial,Financials,True,False,2026-12-28
 TGT,Target Corporation,Consumer Staples,True,False,2026-12-28
 TJX,TJX Companies,Consumer Discretionary,True,False,2026-12-28
 TKO,TKO Group Holdings,Communication Services,True,False,2026-12-28
 TMO,Thermo Fisher Scientific,Health Care,True,False,2026-12-28
-TMUS,T-Mobile US,Communication Services,True,False,2026-12-28
+TMUS,T-Mobile US,Communication Services,True,True,2026-12-28
 TPL,Texas Pacific Land Corporation,Energy,True,False,2026-12-28
 TPR,"Tapestry, Inc.",Consumer Discretionary,True,False,2026-12-28
 TRGP,Targa Resources,Energy,True,False,2026-12-28
+TRI,Thomson Reuters,Technology,False,True,2026-12-28
 TRMB,Trimble Inc.,Information Technology,True,False,2026-12-28
 TROW,T. Rowe Price,Financials,True,False,2026-12-28
 TRV,Travelers Companies (The),Financials,True,False,2026-12-28
 TSCO,Tractor Supply,Consumer Discretionary,True,False,2026-12-28
-TSLA,"Tesla, Inc.",Consumer Discretionary,True,False,2026-12-28
+TSLA,"Tesla, Inc.",Consumer Discretionary,True,True,2026-12-28
 TSN,Tyson Foods,Consumer Staples,True,False,2026-12-28
 TT,Trane Technologies,Industrials,True,False,2026-12-28
-TTWO,Take-Two Interactive,Communication Services,True,False,2026-12-28
+TTWO,Take-Two Interactive,Communication Services,True,True,2026-12-28
 TWLO,Twilio,Information Technology,True,False,2026-12-28
-TXN,Texas Instruments,Information Technology,True,False,2026-12-28
+TXN,Texas Instruments,Information Technology,True,True,2026-12-28
 TXT,Textron,Industrials,True,False,2026-12-28
 TYL,Tyler Technologies,Information Technology,True,False,2026-12-28
 UAL,United Airlines Holdings,Industrials,True,False,2026-12-28
@@ -472,7 +487,7 @@ VMRK,Vivmark Residential,Real Estate,True,False,2026-12-28
 VRSK,Verisk Analytics,Industrials,True,False,2026-12-28
 VRSN,Verisign,Information Technology,True,False,2026-12-28
 VRT,Vertiv,Industrials,True,False,2026-12-28
-VRTX,Vertex Pharmaceuticals,Health Care,True,False,2026-12-28
+VRTX,Vertex Pharmaceuticals,Health Care,True,True,2026-12-28
 VST,Vistra Corp.,Utilities,True,False,2026-12-28
 VTR,Ventas,Real Estate,True,False,2026-12-28
 VTRS,Viatris,Health Care,True,False,2026-12-28
@@ -480,21 +495,21 @@ VYLR,Vylor,Consumer Staples,True,False,2026-12-28
 VZ,Verizon,Communication Services,True,False,2026-12-28
 WAB,Wabtec,Industrials,True,False,2026-12-28
 WAT,Waters Corporation,Health Care,True,False,2026-12-28
-WDAY,"Workday, Inc.",Information Technology,True,False,2026-12-28
-WDC,Western Digital,Information Technology,True,False,2026-12-28
+WDAY,"Workday, Inc.",Information Technology,True,True,2026-12-28
+WDC,Western Digital,Information Technology,True,True,2026-12-28
 WEC,WEC Energy Group,Utilities,True,False,2026-12-28
 WELL,Welltower,Real Estate,True,False,2026-12-28
 WFC,Wells Fargo,Financials,True,False,2026-12-28
 WM,Waste Management,Industrials,True,False,2026-12-28
 WMB,Williams Companies,Energy,True,False,2026-12-28
-WMT,Walmart,Consumer Staples,True,False,2026-12-28
+WMT,Walmart,Consumer Staples,True,True,2026-12-28
 WRB,W. R. Berkley Corporation,Financials,True,False,2026-12-28
 WSM,"Williams-Sonoma, Inc.",Consumer Discretionary,True,False,2026-12-28
 WST,West Pharmaceutical Services,Health Care,True,False,2026-12-28
 WTW,Willis Towers Watson,Financials,True,False,2026-12-28
 WY,Weyerhaeuser,Real Estate,True,False,2026-12-28
 WYNN,Wynn Resorts,Consumer Discretionary,True,False,2026-12-28
-XEL,Xcel Energy,Utilities,True,False,2026-12-28
+XEL,Xcel Energy,Utilities,True,True,2026-12-28
 XOM,ExxonMobil,Energy,True,False,2026-12-28
 XYL,Xylem Inc.,Industrials,True,False,2026-12-28
 XYZ,"Block, Inc.",Financials,True,False,2026-12-28
