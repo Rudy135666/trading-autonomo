@@ -107,3 +107,63 @@ def test_sin_feed_solo_corre_la_diaria(entorno):
     out = jornada(cfg, "tarde", broker=broker, feed=None, reloj=reloj, dormir=dormir, carpeta_bot=entorno["bot"],
                   carpeta_mercado=entorno["mercado"], foto_fn=foto, actualizar_fn=lambda t, hasta, carpeta: datos.leer(t, carpeta))
     assert out["estado"] in ("órdenes enviadas", "sin cambios")
+
+
+def test_acciones_en_juego_entra_con_stop_y_cierra(entorno, monkeypatch):
+    """Una acción con volumen anormal y vela verde: orden stop en el máximo, protección y cierre MOC."""
+    import sistema.orb as sorb
+    import sistema.sesion as ses
+    hoy, feed = entorno["hoy"], entorno["feed"]
+    dias = entorno["dias"][-20:]
+    filas = []
+    for d in dias:
+        t0 = datetime.combine(d.date(), time(9, 30), NY)
+        hoy_ = d.date() == hoy
+        for k in range(78):
+            base = 100 + (0.5 * k / 77 if hoy_ else 0)
+            o = base
+            c = base + (0.3 if k == 0 and hoy_ else 0.01)
+            filas.append((t0 + timedelta(minutes=5 * k), o, max(o, c) + 0.02, min(o, c) - 0.02, c,
+                          (90000 if hoy_ and k == 0 else 20000)))
+    b5 = pd.DataFrame(filas, columns=["t", "o", "h", "l", "c", "v"]).set_index("t")
+    feed.barras5 = {"ZZZ": b5}
+    feed.barras["ZZZ"] = b5
+    monkeypatch.setattr(sorb, "base", lambda carpeta=None: pd.DataFrame({"atr14": [2.0], "vol_media14": [5e6], "cierre": [100.0]},
+                                                                        index=pd.Index(["ZZZ"], name="ticker")))
+    monkeypatch.setattr(sorb.ParamsORB, "cargar", classmethod(lambda cls, archivo=None: cls(n=2, lev_max=2.0)))
+    monkeypatch.setattr(ses, "simbolos_permitidos", lambda cfg: set(UNIVERSO) | {"QQQM", "ZZZ"})
+    cfg = Config(capital=1000)
+    r, reloj, dormir = _reloj(datetime.combine(hoy, time(9, 25), NY))
+    broker = BrokerSimulado(cfg, permitidos=set(UNIVERSO) | {"QQQM", "ZZZ"}, precio_actual=lambda s: _precio(feed, reloj, s))
+
+    orig = dormir
+    visto = {"hasta": datetime.combine(hoy, time(9, 35), NY)}
+
+    def dormir_y_stops(s):
+        """Avanza el reloj y revisa los stops barra por barra (solo las barras nuevas)."""
+        antes = visto["hasta"]
+        orig(s)
+        nuevas = b5[(b5.index.date == hoy) & (b5.index >= antes) & (b5.index + pd.Timedelta(minutes=5) <= reloj())]
+        for _, barra in nuevas.iterrows():
+            broker.revisar_stops({"ZZZ": float(barra["h"])}, {"ZZZ": float(barra["l"])})
+        if len(nuevas):
+            visto["hasta"] = nuevas.index[-1] + pd.Timedelta(minutes=5)
+
+    def foto(ts):
+        return {t: {"Open": 1, "High": 1, "Low": 1, "Close": (_precio(feed, reloj, t) if t in feed.barras
+                                                              else float(datos.leer(t, entorno["mercado"])["Close"].iloc[-1])),
+                    "Volume": 0, "Dividends": 0.0} for t in ts}
+
+    comunes = dict(broker=broker, feed=feed, reloj=reloj, dormir=dormir_y_stops, carpeta_bot=entorno["bot"],
+                   carpeta_mercado=entorno["mercado"], foto_fn=foto, actualizar_fn=lambda t, hasta, carpeta: datos.leer(t, carpeta))
+    jornada(cfg, "manana", **comunes)
+    st = json.loads((entorno["bot"] / "estado.json").read_text())
+    assert st["intradia"]["orb"]["ordenes"][0]["simbolo"] == "ZZZ"
+    assert st["intradia"]["orb"]["ordenes"][0]["cantidad"] > 0
+    assert st["pos_intradia"].get("ZZZ", 0) > 0                         # se activó la entrada
+    r["t"] = datetime.combine(hoy, time(15, 12), NY)
+    jornada(cfg, "tarde", **comunes)
+    st = json.loads((entorno["bot"] / "estado.json").read_text())
+    assert st["pos_intradia"] == {}                                      # cerrada al cierre
+    ops = pd.read_csv(entorno["bot"] / "operaciones.csv")
+    assert set(ops[ops["simbolo"] == "ZZZ"]["estrategia"]) == {"acciones"}

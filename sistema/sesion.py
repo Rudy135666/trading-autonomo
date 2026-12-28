@@ -291,7 +291,8 @@ def cerrar_intradia(ctx: Contexto) -> list[Orden]:
         return []
     b = ctx.feed.hoy_1m(list(abiertas), ctx.hoy, ctx.reloj())
     precios = precios_libro(ctx.libro, b)
-    ordenes = [Orden(s, -q, "MOC", referencia=f"{ref}-cierre-{s}") for s, q in abiertas.items()]
+    ordenes = [Orden(s, -q, "MOC", referencia=f"{ref}-{'m' if s == ctx.cfg.momentum_simbolo else 'o'}-cierre-{s}")
+               for s, q in abiertas.items()]
     for e in ctx.broker.enviar(ordenes, precios):
         log.info("Cierre intradía MOC %s %d %s → %s", e.orden.accion, abs(e.orden.cantidad), e.orden.simbolo, e.estado)
     ctx.estado["cierre_enviado"] = True
