@@ -91,6 +91,7 @@ class Variante:
     etf_corto: str | None = None      # y el inverso de 3x para los cortos (p. ej. SQQQ)
     max_entradas: int = 99            # cuenta de efectivo: 1 = no reentrar el mismo día (dinero sin liquidar)
     enteras: bool = False             # acciones enteras (IBKR sin fracciones)
+    escala: float = 1.0               # precio del instrumento / precio de QQQ (QQQM ≈ 0.41)
     extra: dict = field(default_factory=dict)
 
 
@@ -123,8 +124,8 @@ def simular(m: dict, v: Variante) -> pd.DataFrame:
         exposicion = capital * lev                      # USD de exposición al índice
         unidades = exposicion / O[i]                    # acciones de SPY/QQQ equivalentes
         if v.enteras:
-            unidades = float(np.floor(unidades))
-            if unidades < 1:                            # no alcanza para una acción: no se opera ese día
+            unidades = float(np.floor(unidades / v.escala)) * v.escala
+            if unidades < v.escala:                            # no alcanza para una acción: no se opera ese día
                 filas.append((dias[i], 0.0, 0.0, 0, lev, 0, 0))
                 continue
         pos, pnl, ordenes, costo, entradas, volteos = 0, 0.0, 0, 0.0, 0, 0
@@ -147,6 +148,8 @@ def simular(m: dict, v: Variante) -> pd.DataFrame:
             valor = q * p
             if reales:                                   # acciones reales al precio típico del ETF
                 q = valor / PRECIO_TIPICO[v.etf_largo if posicion == 1 else v.etf_corto]
+            elif v.escala != 1.0:
+                q = q / v.escala                             # acciones del instrumento (p. ej. QQQM)
             return max(v.minimo_orden, v.por_accion * q) + v.deslizamiento_accion * q + v.deslizamiento_pb / 1e4 * valor
 
         def cerrar(posicion: int, t: int) -> float:

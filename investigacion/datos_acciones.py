@@ -153,6 +153,8 @@ def paso_barras(salida: Path, cli: Alpaca, fin: str) -> None:
             print(f"[barras] {i + 1}/{len(u)} {t}: {len(b)} barras, {len(r)} días ({(time.time() - t0) / 60:.0f} min)", flush=True)
         except Exception as e:  # noqa: BLE001
             print(f"[barras] {t}: error {e}", flush=True)
+            if "401" in str(e) or "403" in str(e):
+                raise SystemExit("Alpaca rechazó las llaves (401/403): revisa ALPACA_API_KEY y ALPACA_SECRET_KEY")
     partes = [pd.read_parquet(p) for p in sorted(tmp.glob("*.parquet"))]
     todo = pd.concat(partes, ignore_index=True)
     todo["anio"] = pd.to_datetime(todo["fecha"]).dt.year
