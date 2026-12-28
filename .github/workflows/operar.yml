@@ -1,5 +1,6 @@
-name: Operar
+name: Operar (tarde)
 
+# Tarde: decisión de las 15:30 del momentum, cierre de lo intradía y estrategia diaria (15:40 NY).
 # GitHub programa en UTC y puede retrasarse: hay varias corridas por la tarde y sistema/horario.py
 # decide con la hora de Nueva York cuál opera (verano e invierno, y días de cierre a las 13:00).
 on:
@@ -19,7 +20,7 @@ on:
         default: revisar
 
 concurrency:
-  group: operar
+  group: sesion
   cancel-in-progress: false
 
 permissions:
@@ -34,7 +35,7 @@ jobs:
 
       - name: ¿Toca operar?
         id: horario
-        run: python3 sistema/horario.py ${{ github.event_name == 'workflow_dispatch' && '--forzar' || '' }}
+        run: python3 sistema/horario.py --fase tarde ${{ github.event_name == 'workflow_dispatch' && '--forzar' || '' }}
 
       - name: Esperar a la hora de arrancar IB Gateway
         if: steps.horario.outputs.toca == 'si' && steps.horario.outputs.espera != '0'
@@ -72,15 +73,24 @@ jobs:
             -e TWS_USERID -e TWS_PASSWORD -e TRADING_MODE=paper -e READ_ONLY_API=no \
             -e TIME_ZONE=America/New_York -e TWOFA_TIMEOUT_ACTION=exit "$IMAGEN"
 
-      - name: Operar
+      - name: Operar (tarde)
         if: steps.horario.outputs.toca == 'si'
         env:
           CAPITAL_USD: ${{ vars.CAPITAL_USD }}
           BOT_PAUSA: ${{ vars.BOT_PAUSA }}
           DINERO_REAL: ${{ vars.DINERO_REAL }}
+          INTRADIA: ${{ vars.INTRADIA }}
+          CORTOS: ${{ vars.CORTOS }}
+          ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
+          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python -m sistema.operar ${{ inputs.modo == 'revisar' && '--revisar --ahora' || '' }}
+        run: |
+          if [ "${{ inputs.modo }}" = "revisar" ]; then
+            python -m sistema.operar --revisar --ahora
+          else
+            python -m sistema.sesion --fase tarde
+          fi
 
       - name: Mensajes de IB Gateway (si algo falló)
         if: failure() && steps.horario.outputs.toca == 'si'

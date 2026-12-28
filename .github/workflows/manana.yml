@@ -1,0 +1,95 @@
+name: Operar (mañana)
+
+# Mañana: intradía desde la apertura (momentum del Nasdaq de 10:00 a 15:00 y acciones en juego).
+# Termina a las 15:01 NY y deja el resto a la corrida de la tarde (mismo grupo: nunca corren a la vez).
+on:
+  schedule:
+    - cron: "12 13 * * 1-5"   # 9:12 NY en horario de verano
+    - cron: "12 14 * * 1-5"   # 9:12 NY en horario de invierno (en verano sería 10:12: respaldo)
+  workflow_dispatch:
+
+concurrency:
+  group: sesion
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  manana:
+    runs-on: ubuntu-latest
+    timeout-minutes: 359
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: ¿Toca la mañana?
+        id: horario
+        run: python3 sistema/horario.py --fase manana ${{ github.event_name == 'workflow_dispatch' && '--forzar' || '' }}
+
+      - name: Esperar a la hora de arrancar IB Gateway
+        if: steps.horario.outputs.toca == 'si' && steps.horario.outputs.espera != '0'
+        run: sleep ${{ steps.horario.outputs.espera }}
+
+      - uses: actions/setup-python@v5
+        if: steps.horario.outputs.toca == 'si'
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Instalar
+        if: steps.horario.outputs.toca == 'si'
+        run: pip install -q -r requirements.txt
+
+      - name: Revisar secretos
+        if: steps.horario.outputs.toca == 'si'
+        env:
+          U: ${{ secrets.IBKR_USUARIO }}
+          C: ${{ secrets.IBKR_CLAVE }}
+          A: ${{ secrets.ALPACA_API_KEY }}
+        run: |
+          if [ -z "$U" ] || [ -z "$C" ]; then echo "::error::Faltan IBKR_USUARIO / IBKR_CLAVE"; exit 1; fi
+          if [ -z "$A" ]; then echo "::error::Faltan ALPACA_API_KEY / ALPACA_SECRET_KEY (datos en tiempo real)"; exit 1; fi
+
+      - name: Levantar IB Gateway (cuenta de práctica)
+        if: steps.horario.outputs.toca == 'si'
+        env:
+          TWS_USERID: ${{ secrets.IBKR_USUARIO }}
+          TWS_PASSWORD: ${{ secrets.IBKR_CLAVE }}
+          IMAGEN: ${{ vars.IBGW_IMAGEN || 'ghcr.io/gnzsnz/ib-gateway:stable' }}
+        run: |
+          docker run -d --name ibgw -p 127.0.0.1:4002:4002 \
+            -e TWS_USERID -e TWS_PASSWORD -e TRADING_MODE=paper -e READ_ONLY_API=no \
+            -e TIME_ZONE=America/New_York -e TWOFA_TIMEOUT_ACTION=exit "$IMAGEN"
+
+      - name: Operar la mañana
+        if: steps.horario.outputs.toca == 'si'
+        timeout-minutes: 350
+        env:
+          CAPITAL_USD: ${{ vars.CAPITAL_USD }}
+          BOT_PAUSA: ${{ vars.BOT_PAUSA }}
+          DINERO_REAL: ${{ vars.DINERO_REAL }}
+          INTRADIA: ${{ vars.INTRADIA }}
+          CORTOS: ${{ vars.CORTOS }}
+          ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
+          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python -m sistema.sesion --fase manana
+
+      - name: Mensajes de IB Gateway (si algo falló)
+        if: failure() && steps.horario.outputs.toca == 'si'
+        run: docker logs ibgw 2>&1 | grep -iE "login|error|connect|second factor|2fa|trading mode|api" | grep -viE "password" | tail -60 || true
+
+      - name: Guardar estado en el repositorio
+        if: always() && steps.horario.outputs.toca == 'si'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add datos/bot 2>/dev/null || true
+          if git diff --cached --quiet; then echo "Sin cambios que guardar"; exit 0; fi
+          git commit -q -m "Bot: mañana del $(TZ=America/New_York date +%F)"
+          for i in 1 2 3 4 5; do
+            git pull -q --rebase && git push -q && exit 0
+            sleep $((i * 5))
+          done
+          exit 1

@@ -134,7 +134,7 @@ def test_candados_de_cuenta_y_orden():
     with pytest.raises(ErrorSeguridad):
         revisar_orden(Orden("TQQQ", 100, "MOC"), 60, cfg)       # 6,000 USD con capital de 1,000
     with pytest.raises(ErrorSeguridad):
-        revisar_orden(Orden("SPY", 1, "STP"), 400, cfg)
+        revisar_orden(Orden("SPY", 1, "TRAIL"), 400, cfg)
 
 
 def test_libro_registra_una_sola_vez(tmp_path):
@@ -254,7 +254,7 @@ def test_espera_para_arrancar_gateway(monkeypatch):
     monkeypatch.setattr(horario, "cierre_de", lambda d: time(16, 0))
     monkeypatch.setattr(horario, "ya_operado", lambda d: False)
     toca, espera, _ = horario.decidir(datetime.combine(date(2026, 3, 10), time(15, 13), NY))
-    assert toca and espera == 20 * 60     # arranca IB Gateway a las 15:33 para decidir a las 15:40
+    assert toca and espera == 11 * 60     # arranca IB Gateway a las 15:24 (decisión de las 15:30)
 
 
 # ----------------------------------------------------------------------------------
@@ -268,3 +268,13 @@ def test_simulador_sin_operar_no_cobra_y_sigue_al_activo():
     sim = backtest.simular(w, r, backtest.Costos(1000))
     assert sim["ordenes"].sum() == 1
     assert sim["neto"].iloc[1:].sum() == pytest.approx(0.001 * 49)
+
+
+def test_horario_manana(monkeypatch):
+    monkeypatch.setattr(horario, "cierre_de", lambda d: time(16, 0))
+    monkeypatch.setattr(horario, "manana_hecha", lambda d: False)
+    toca, espera, _ = horario.decidir_manana(datetime.combine(date(2026, 3, 10), time(9, 12), NY))
+    assert toca and espera == 6 * 60
+    assert not horario.decidir_manana(datetime.combine(date(2026, 3, 10), time(15, 0), NY))[0]
+    monkeypatch.setattr(horario, "cierre_de", lambda d: time(13, 0))
+    assert not horario.decidir_manana(datetime.combine(date(2026, 11, 27), time(9, 12), NY))[0]

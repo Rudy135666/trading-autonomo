@@ -59,13 +59,14 @@ def bitacora(hoy: date, carpeta: Path = BOT) -> None:
 # Plan de órdenes
 # ----------------------------------------------------------------------------------
 def planear(pesos: dict[str, float], libro: Libro, precios: dict[str, float], cfg: Config,
-            previos: dict[str, float], ref: str) -> tuple[list[Orden], dict]:
+            previos: dict[str, float], ref: str, extra_valor: float = 0.0) -> tuple[list[Orden], dict]:
     """Acciones enteras: objetivo = piso(peso × valor / precio). Se opera un ETF si su peso objetivo cambió
     o si se desvió más de la tolerancia (igual que el backtest). Las compras se recortan si no alcanza el
     efectivo (con 1 % de colchón por si el precio sube hacia el cierre)."""
     pos = libro.posiciones
-    valor = libro.valor(precios)
-    detalle = {"valor": round(valor, 2), "efectivo": round(libro.efectivo, 2), "lineas": []}
+    # extra_valor: lo intradía abierto, que se cierra al mismo cierre (su valor vuelve al efectivo)
+    valor = libro.efectivo + extra_valor + sum(q * precios[s] for s, q in pos.items())
+    detalle = {"valor": round(valor, 2), "efectivo": round(libro.efectivo + extra_valor, 2), "lineas": []}
     deltas = {}
     for s in UNIVERSO:
         w = float(pesos.get(s, 0.0))
@@ -84,7 +85,7 @@ def planear(pesos: dict[str, float], libro: Libro, precios: dict[str, float], cf
     ventas = sum(-d * precios[s] * 0.99 - comision_ibkr(d, precios[s], cfg) for s, d in deltas.items() if d < 0)
     compras = {s: d for s, d in deltas.items() if d > 0}
     costo = sum(d * precios[s] * 1.01 + comision_ibkr(d, precios[s], cfg) for s, d in compras.items())
-    disponible = libro.efectivo + ventas
+    disponible = libro.efectivo + extra_valor + ventas
     if compras and costo > disponible:
         f = max(0.0, disponible) / costo
         for s in compras:
@@ -135,7 +136,7 @@ def calcular_senal(hist: dict[str, pd.DataFrame], foto: dict[str, dict], hoy: da
 
 def sesion(cfg: Config, modo: str = "normal", broker=None, reloj=None, dormir=_time.sleep, foto_fn=datos.foto_yahoo,
            actualizar_fn=datos.actualizar, carpeta_bot: Path = BOT, carpeta_mercado: Path | None = None,
-           esperar_hora: bool = True) -> dict:
+           esperar_hora: bool = True, libro: Libro | None = None, cerrar_broker: bool = True) -> dict:
     reloj = reloj or (lambda: datetime.now(NY))
     carpeta_mercado = carpeta_mercado or datos.MERCADO
     ahora = reloj()
@@ -147,7 +148,7 @@ def sesion(cfg: Config, modo: str = "normal", broker=None, reloj=None, dormir=_t
         return {**resumen, "estado": "sin sesión"}
     cierre = datetime.combine(hoy, cierre_t, NY)
     decision = cierre - timedelta(minutes=cfg.minutos_antes_cierre)
-    libro = Libro.cargar(cfg.capital, carpeta_bot, hoy)
+    libro = libro or Libro.cargar(cfg.capital, carpeta_bot, hoy)
     if modo != "revisar" and libro.estado.get("ultima_sesion") == hoy.isoformat():
         log.info("Ya se operó hoy; nada que hacer.")
         return {**resumen, "estado": "ya operado"}
@@ -165,12 +166,13 @@ def sesion(cfg: Config, modo: str = "normal", broker=None, reloj=None, dormir=_t
         log.info("Espero %.0f s hasta la hora de decisión.", faltan)
         dormir(max(0.0, faltan))
 
-    broker = broker or (BrokerSimulado(cfg, posiciones=libro.posiciones) if modo == "simulado" else BrokerIBKR(cfg))
+    broker = broker or (BrokerSimulado(cfg, posiciones=libro.todas) if modo == "simulado" else BrokerIBKR(cfg))
     cuenta = broker.conectar()
     resumen["cuenta"] = cuenta[:4] + "***"
     try:
-        foto = foto_fn(UNIVERSO)
-        for t in UNIVERSO:
+        intra = libro.intradia
+        foto = foto_fn(UNIVERSO + [s for s in intra if s not in UNIVERSO])
+        for t in UNIVERSO + [s for s in intra if s not in UNIVERSO]:
             if t not in foto:
                 p = broker.precio(t)
                 if p:
@@ -191,13 +193,19 @@ def sesion(cfg: Config, modo: str = "normal", broker=None, reloj=None, dormir=_t
             if not x.referencia.startswith(referencia(hoy)) and libro.aplicar(x, hoy):
                 log.warning("Ejecución pendiente registrada: %s %+d @ %.2f", x.simbolo, x.cantidad, x.precio)
         real = broker.posiciones()
-        if real != libro.posiciones:
-            log.warning("Posiciones distintas. Libro: %s | IBKR: %s", libro.posiciones, real)
-            resumen["aviso_posiciones"] = {"libro": libro.posiciones, "ibkr": real}
+        if real != libro.todas:
+            log.warning("Posiciones distintas. Libro: %s | IBKR: %s", libro.todas, real)
+            resumen["aviso_posiciones"] = {"libro": libro.todas, "ibkr": real}
+        extra = 0.0
+        for s_, q_ in libro.intradia.items():
+            if s_ in precios:
+                extra += q_ * precios[s_]
+            else:
+                log.warning("Sin precio de %s (intradía abierto); se valúa en cero para el plan", s_)
 
         ref = referencia(hoy)
         ya = broker.ordenes_de_hoy(ref)
-        ordenes, plan = planear(w.to_dict(), libro, precios, cfg, libro.estado.get("pesos_previos", {}), ref)
+        ordenes, plan = planear(w.to_dict(), libro, precios, cfg, libro.estado.get("pesos_previos", {}), ref, extra)
         resumen["plan"] = plan
         resumen["ordenes"] = [{"simbolo": o.simbolo, "cantidad": o.cantidad, "tipo": o.tipo} for o in ordenes]
         if ya:
@@ -237,7 +245,7 @@ def sesion(cfg: Config, modo: str = "normal", broker=None, reloj=None, dormir=_t
         libro.estado["pesos_previos"] = {k: round(float(v), 10) for k, v in w.items()}
         libro.guardar()
 
-        if ordenes or ya:
+        if ordenes or ya or libro.intradia:
             limite = cierre + timedelta(minutes=4)
             if isinstance(broker, BrokerSimulado):
                 broker.llenar(precios)
@@ -253,14 +261,15 @@ def sesion(cfg: Config, modo: str = "normal", broker=None, reloj=None, dormir=_t
         if ordenes and nuevas < len(ordenes):
             log.warning("Se ejecutaron %d de %d órdenes; las faltantes se reconcilian en la próxima corrida.", nuevas, len(ordenes))
         libro.guardar()
-        fila = libro.registrar_valor(hoy, {s: precios.get(s, 0.0) for s in libro.posiciones}, "bot (precio de ejecución o 15:40)")
+        fila = libro.registrar_valor(hoy, {s: precios.get(s, 0.0) for s in libro.todas}, "bot (precio de ejecución o 15:40)")
         resumen["valor"] = fila
         resumen["posiciones"] = libro.posiciones
         resumen["efectivo"] = round(libro.efectivo, 2)
         log.info("Libro: valor %.2f USD, efectivo %.2f, posiciones %s", fila["valor"], libro.efectivo, libro.posiciones)
         return resumen
     finally:
-        broker.desconectar()
+        if cerrar_broker:
+            broker.desconectar()
 
 
 def probar_conexion(cfg: Config) -> dict:

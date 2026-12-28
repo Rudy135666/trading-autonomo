@@ -18,10 +18,17 @@ from pathlib import Path
 
 import pandas as pd
 
-from sistema.broker import Ejecucion
+from sistema.broker import PREFIJO_INTRA, Ejecucion
 from sistema.config import BOT
 
-COLUMNAS_OPS = ["fecha", "hora", "simbolo", "accion", "cantidad", "precio", "importe", "comision", "id", "referencia"]
+COLUMNAS_OPS = ["fecha", "hora", "simbolo", "accion", "estrategia", "cantidad", "precio", "importe", "comision", "id", "referencia"]
+
+
+def _estrategia(ref: str) -> str:
+    if not ref.startswith(PREFIJO_INTRA):
+        return "diaria"
+    partes = ref.split("-")
+    return {"m": "momentum", "o": "acciones"}.get(partes[4] if len(partes) > 4 else "", "intradía")
 COLUMNAS_VALOR = ["fecha", "valor", "efectivo", "invertido", "rend_dia", "fuente"]
 
 
@@ -48,10 +55,26 @@ class Libro:
 
     @property
     def posiciones(self) -> dict[str, int]:
+        """Posiciones de la estrategia diaria (las que se quedan de noche)."""
         return {k: int(v) for k, v in self.estado["posiciones"].items() if int(v)}
 
+    @property
+    def intradia(self) -> dict[str, int]:
+        """Posiciones intradía abiertas (se cierran el mismo día). Negativo = corto."""
+        return {k: int(v) for k, v in self.estado.setdefault("pos_intradia", {}).items() if int(v)}
+
+    @property
+    def todas(self) -> dict[str, int]:
+        t = dict(self.posiciones)
+        for s, q in self.intradia.items():
+            t[s] = t.get(s, 0) + q
+        return {k: v for k, v in t.items() if v}
+
+    def valor_intradia(self, precios: dict[str, float]) -> float:
+        return sum(q * precios[s] for s, q in self.intradia.items())
+
     def valor(self, precios: dict[str, float]) -> float:
-        return self.efectivo + sum(q * precios[s] for s, q in self.posiciones.items())
+        return self.efectivo + sum(q * precios[s] for s, q in self.posiciones.items()) + self.valor_intradia(precios)
 
     def ya_registrada(self, id_: str) -> bool:
         return id_ in self.estado["ejecuciones"]
@@ -60,7 +83,7 @@ class Libro:
     def aplicar(self, x: Ejecucion, fecha: date) -> bool:
         if self.ya_registrada(x.id):
             return False
-        pos = self.estado["posiciones"]
+        pos = self.estado.setdefault("pos_intradia", {}) if x.referencia.startswith(PREFIJO_INTRA) else self.estado["posiciones"]
         pos[x.simbolo] = int(pos.get(x.simbolo, 0)) + x.cantidad
         if pos[x.simbolo] == 0:
             pos.pop(x.simbolo)
@@ -68,6 +91,7 @@ class Libro:
         self.estado["efectivo"] = round(self.efectivo - importe - x.comision, 6)
         self.estado["ejecuciones"] = (self.estado["ejecuciones"] + [x.id])[-500:]
         fila = {"fecha": fecha.isoformat(), "hora": x.hora, "simbolo": x.simbolo, "accion": "compra" if x.cantidad > 0 else "venta",
+                "estrategia": _estrategia(x.referencia),
                 "cantidad": abs(x.cantidad), "precio": round(x.precio, 4), "importe": round(abs(importe), 2),
                 "comision": round(x.comision, 4), "id": x.id, "referencia": x.referencia}
         f = self.carpeta / "operaciones.csv"

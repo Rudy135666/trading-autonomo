@@ -5,6 +5,8 @@ Variables de entorno (en GitHub: Settings → Secrets and variables → Actions)
   contenedor de IB Gateway; el código de Python nunca los lee.
 - CAPITAL_USD (variable): capital virtual que maneja el bot dentro de la cuenta de práctica. 1000 por defecto.
 - BOT_PAUSA (variable): "SI" para que el bot no mande órdenes (sigue calculando y registrando señales).
+- INTRADIA (variable): "NO" apaga el trading intradía (queda solo la estrategia diaria).
+- CORTOS (variable): "NO" para operar solo compras (cuenta de efectivo).
 - DINERO_REAL (variable): "SI" solo el día que se decida operar dinero real. Sin eso, el bot se niega a
   operar cualquier cuenta que no sea de práctica (las de práctica empiezan con "DU").
 """
@@ -59,6 +61,13 @@ class Config:
     comision_min: float = 0.35
     comision_accion: float = 0.0035
     datos: Path = field(default_factory=lambda: DATOS)
+    # Intradía (cuenta de margen; en la de práctica siempre lo es)
+    intradia: bool = True                     # INTRADIA=NO lo apaga
+    cortos: bool = True                       # CORTOS=NO: solo compras
+    lev_intradia_max: float = 4.0             # exposición intradía máxima = capital × esto
+    momentum_simbolo: str = "QQQM"            # se opera QQQM (mismo índice que QQQ, precio más bajo)
+    momentum_lev_max: float = 4.0
+    momentum_peso: float = 1.0                # fracción del capital que usa el momentum como base
 
     @classmethod
     def cargar(cls) -> "Config":
@@ -67,6 +76,8 @@ class Config:
             c.capital = float(os.environ["CAPITAL_USD"])
         c.dinero_real = os.environ.get("DINERO_REAL", "").strip().upper() == "SI"
         c.pausa = os.environ.get("BOT_PAUSA", "").strip().upper() == "SI" or (BOT / "PAUSA").exists()
+        c.intradia = os.environ.get("INTRADIA", "").strip().upper() != "NO"
+        c.cortos = os.environ.get("CORTOS", "").strip().upper() != "NO"
         if os.environ.get("IB_PUERTO", "").strip():
             c.puerto = int(os.environ["IB_PUERTO"])
         if c.capital <= 0:
