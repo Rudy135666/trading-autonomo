@@ -21,6 +21,7 @@ import streamlit as st
 from sistema import backtest as sbt
 from sistema import datos as sdatos
 from sistema import portafolio as pf
+from sistema import reportes
 from sistema.config import BOT, CONFIG, DESCRIPCION, ESTRATEGIA, HISTORIA, PARAMS, UNIVERSO
 
 st.set_page_config(page_title="Trading autónomo", page_icon="📈", layout="wide")
@@ -82,7 +83,7 @@ st.title("📈 Trading autónomo")
 st.caption("Estrategia diaria en ETFs del S&P 500 y Nasdaq-100 · Interactive Brokers (cuenta de práctica) · "
            "decide a las 15:40 de Nueva York y opera al cierre")
 
-tabs = st.tabs(["📊 Resumen", "🎯 Estrategia", "📒 Operaciones", "💼 Portafolio", "⚙️ Sistema"])
+tabs = st.tabs(["📊 Resumen", "⚡ Intradía", "🎯 Estrategia diaria", "📒 Operaciones", "💼 Portafolio", "⚙️ Sistema"])
 
 
 # ----------------------------------------------------------------------------------
@@ -158,9 +159,81 @@ with tabs[0]:
 
 
 # ----------------------------------------------------------------------------------
-# 2. Estrategia
+# 1b. Intradía
 # ----------------------------------------------------------------------------------
 with tabs[1]:
+    st.caption("Momentum intradía del Nasdaq-100 (QQQM, largo o corto, decide cada media hora) y acciones en juego "
+               "(ruptura del rango de apertura en acciones con volumen anormal y noticias). Todo se cierra el mismo día.")
+    intra = (estado or {}).get("intradia") or {}
+    res_dia = reportes.pnl_intradia(ops)
+    c1, c2, c3, c4 = st.columns(4)
+    if len(res_dia):
+        tot = res_dia.groupby("estrategia")["resultado"].sum()
+        dias_pos = (res_dia.groupby("fecha")["resultado"].sum() > 0).mean()
+        c1.metric("Resultado intradía acumulado", f"{res_dia['resultado'].sum():,.2f} USD")
+        c2.metric("Momentum", f"{tot.get('momentum', 0):,.2f} USD")
+        c3.metric("Acciones en juego", f"{tot.get('acciones', 0):,.2f} USD")
+        c4.metric("Días ganadores", pct(dias_pos, 0), f"comisiones {res_dia['comisiones'].sum():,.2f} USD", delta_color="off", delta_arrow="off")
+    else:
+        c1.metric("Resultado intradía acumulado", "sin operar aún")
+
+    mo = intra.get("momentum") or {}
+    izq, der = st.columns(2)
+    with izq:
+        st.subheader(f"Momentum del Nasdaq · {intra.get('fecha', '—')}")
+        if mo.get("acciones") is not None:
+            st.caption(f"Apertura QQQ {mo.get('apertura', 0):.2f} · apalancamiento {mo.get('apalancamiento', 0):.2f}x · "
+                       f"{mo.get('acciones')} acciones de QQQM por operación · posición actual: "
+                       f"{ {1: 'largo', -1: 'corto', 0: 'fuera'}.get(mo.get('posicion', 0)) }")
+            h = pd.DataFrame(mo.get("historial", []))
+            if len(h):
+                fig = go.Figure()
+                fig.add_scatter(x=h["hora"], y=h["precio"], name="QQQ", mode="lines+markers", line=dict(color=AZUL, width=2))
+                fig.add_scatter(x=h["hora"], y=h["vwap"], name="VWAP", line=dict(color=GRIS, width=2, dash="dot"))
+                st.plotly_chart(base_layout(fig, 260), width="stretch")
+                h["decisión"] = h["despues"].map({1: "largo", -1: "corto", 0: "fuera"})
+                st.dataframe(h[["hora", "precio", "vwap", "decisión"]], hide_index=True, width="stretch")
+        else:
+            st.info("Sin sesión intradía registrada todavía.")
+    with der:
+        orb = intra.get("orb") or {}
+        st.subheader("Acciones en juego")
+        cand = pd.DataFrame(orb.get("candidatos", []))
+        if len(cand):
+            cand["lado"] = cand["lado"].map({1: "compra", -1: "corto"})
+            cols = [c for c in ["simbolo", "lado", "rvol", "nivel", "atr", "noticias", "tono", "titular"] if c in cand]
+            st.caption(f"{orb.get('velas', 0)} acciones revisadas a las 9:35 · órdenes: {len(orb.get('ordenes', []))}")
+            st.dataframe(cand[cols], hide_index=True, width="stretch")
+        else:
+            st.info("Sin acciones en juego registradas todavía.")
+
+    if len(res_dia):
+        st.subheader("Resultado por día")
+        piv = res_dia.pivot_table(index="fecha", columns="estrategia", values="resultado", aggfunc="sum").fillna(0).cumsum()
+        fig = go.Figure()
+        for col, color in zip(piv.columns, [NARANJA, AQUA, VIOLETA]):
+            fig.add_scatter(x=piv.index, y=piv[col], name=col.capitalize(), line=dict(color=color, width=2))
+        st.plotly_chart(base_layout(fig, 300, yaxis_title="USD acumulados"), width="stretch")
+        ps = reportes.por_simbolo(ops, "acciones")
+        if len(ps):
+            st.markdown("**Acciones operadas**")
+            st.dataframe(ps.head(50), hide_index=True, width="stretch")
+
+    st.subheader("Backtest intradía")
+    mr = leer_csv("investigacion/resultados/momentum_ndx.csv")
+    if mr is not None:
+        st.markdown("**Momentum del Nasdaq** (2016-2026, barras de 1 minuto, acciones enteras y costos de IBKR; "
+                    "mayo 2024 en adelante es posterior a la publicación del método)")
+        st.dataframe(mr, hide_index=True, width="stretch")
+    oa = leer_csv("investigacion/resultados/orb.csv")
+    if oa is not None:
+        st.markdown("**Acciones en juego**")
+        st.dataframe(oa, hide_index=True, width="stretch")
+
+# ----------------------------------------------------------------------------------
+# 2. Estrategia
+# ----------------------------------------------------------------------------------
+with tabs[2]:
     if not resumen or diario is None:
         st.warning("Aún no hay backtest calculado (lo genera el workflow de datos).")
     else:
@@ -258,7 +331,7 @@ Reglas escogidas solo con 1986-2009 y congeladas antes de probar 2010-2026. Par�
 # ----------------------------------------------------------------------------------
 # 3. Operaciones
 # ----------------------------------------------------------------------------------
-with tabs[2]:
+with tabs[3]:
     if ops is None or ops.empty:
         st.info("Todavía no hay operaciones registradas.")
     else:
@@ -335,7 +408,7 @@ def calcular(tickers: tuple[str, ...], anios: int, wmin: float, wmax: float, rf:
             "oos": oos, "spy": spy, "rend": rend, "ultimo": p.iloc[-1], "desde": p.index[0].date(), "hasta": p.index[-1].date()}
 
 
-with tabs[3]:
+with tabs[4]:
     st.subheader("Simulador de portafolios")
     st.caption("Agrega empresas, simula miles de carteras y compara métodos. El mejor método se elige por cómo le habría ido "
                "fuera de muestra (optimizando cada trimestre solo con los años anteriores), no por el pasado que ya vio.")
@@ -512,7 +585,7 @@ with tabs[3]:
 # ----------------------------------------------------------------------------------
 # 5. Sistema
 # ----------------------------------------------------------------------------------
-with tabs[4]:
+with tabs[5]:
     st.subheader("Estado de los datos")
     filas = []
     for t in HISTORIA:

@@ -25,6 +25,7 @@ from zoneinfo import ZoneInfo
 import pandas as pd
 
 from sistema import avisos, calendario, datos, momentum, operar
+from sistema import orb as sorb
 from sistema.broker import (PREFIJO_INTRA, BrokerIBKR, BrokerSimulado, ErrorSeguridad, Orden, referencia_intradia)
 from sistema.config import BOT, CONFIG, MERCADO, UNIVERSO, Config
 from sistema.libro import Libro
@@ -69,12 +70,36 @@ class FeedAlpaca:
         b = self.cli.barras_varias(simbolos, ini, minutos=1, feed="iex")
         return {s: df[df.index + pd.Timedelta(minutes=1) <= hasta] for s, df in b.items()}
 
+    def _5m(self, simbolos, ini: datetime, fin: datetime | None) -> dict[str, pd.DataFrame]:
+        from sistema.universo import para_alpaca
+        mapa = {para_alpaca(s): s for s in simbolos}
+        u = lambda x: x.astimezone(ZoneInfo("UTC")).strftime("%Y-%m-%dT%H:%M:%SZ")  # noqa: E731
+        b = self.cli.barras_varias(list(mapa), u(ini), u(fin) if fin else None, minutos=5, feed="iex")
+        return {mapa.get(k, k): v for k, v in b.items()}
+
+    def historia_5m(self, simbolos: list[str], hoy: date, dias: int = 25) -> dict[str, pd.DataFrame]:
+        """Solo la primera vela (9:30-9:35) de los días anteriores, que es lo que usa el volumen relativo."""
+        out: dict[str, list] = {}
+        d = hoy - timedelta(days=dias)
+        while d < hoy:
+            if d.weekday() < 5:
+                ini = datetime.combine(d, time(9, 30), NY)
+                for s, df in self._5m(simbolos, ini, ini + timedelta(minutes=5)).items():
+                    out.setdefault(s, []).append(df)
+            d += timedelta(days=1)
+        return {s: pd.concat(v) for s, v in out.items()}
+
+    def hoy_5m(self, simbolos: list[str], hoy: date, hasta: datetime) -> dict[str, pd.DataFrame]:
+        b = self._5m(simbolos, datetime.combine(hoy, time(9, 30), NY), None)
+        return {s: df[df.index + pd.Timedelta(minutes=5) <= hasta] for s, df in b.items()}
+
 
 class FeedReplay:
     """Repite barras históricas de 1 minuto como si fueran en vivo (pruebas y simulaciones)."""
 
-    def __init__(self, barras: dict[str, pd.DataFrame]):
+    def __init__(self, barras: dict[str, pd.DataFrame], barras5: dict[str, pd.DataFrame] | None = None):
         self.barras = barras
+        self.barras5 = barras5 or {}
 
     def historia_1m(self, simbolo: str, hoy: date, dias: int = 35) -> pd.DataFrame:
         b = self.barras[simbolo]
@@ -87,6 +112,12 @@ class FeedReplay:
             b = b[b.index.date == hoy]
             out[s] = b[b.index + pd.Timedelta(minutes=1) <= hasta]
         return out
+
+    def historia_5m(self, simbolos, hoy, dias=25):
+        return {s: b[(b.index.date < hoy)] for s, b in self.barras5.items() if s in simbolos}
+
+    def hoy_5m(self, simbolos, hoy, hasta):
+        return {s: b[(b.index.date == hoy) & (b.index + pd.Timedelta(minutes=5) <= hasta)] for s, b in self.barras5.items() if s in simbolos}
 
 
 # ----------------------------------------------------------------------------------
@@ -178,6 +209,7 @@ def decidir_momentum(ctx: Contexto, m: momentum.Momentum, t: int) -> None:
     if t in hechas:
         return
     ctx.esperar_hasta(hora_de(ctx.hoy, t) + timedelta(seconds=8))
+    ctx.aplicar_ejecuciones()
     sim = ctx.cfg.momentum_simbolo
     b = ctx.feed.hoy_1m(["QQQ", sim], ctx.hoy, ctx.reloj())
     _, precio, vwap = momentum.precio_y_vwap(b["QQQ"], t)
@@ -200,6 +232,50 @@ def decidir_momentum(ctx: Contexto, m: momentum.Momentum, t: int) -> None:
     hechas.append(t)
     st["posicion"] = nuevo
     st.setdefault("historial", []).append({"hora": hora, "precio": round(precio, 2), "vwap": round(vwap, 2), "antes": antes, "despues": nuevo})
+    ctx.guardar()
+
+
+def preparar_orb(ctx: Contexto) -> tuple[sorb.ParamsORB, pd.DataFrame, dict] | None:
+    p = sorb.ParamsORB.cargar()
+    if not p.activo or ctx.estado.get("orb", {}).get("enviado"):
+        return None
+    p.cortos = p.cortos and ctx.cfg.cortos
+    try:
+        b = sorb.base()
+        simbolos = [s for s in b.index if s in simbolos_permitidos(ctx.cfg) and s not in UNIVERSO]
+        hist = ctx.feed.historia_5m(simbolos, ctx.hoy)
+        v1 = {s: sorb.volumen_primera_historico(df, ctx.hoy) for s, df in hist.items()}
+        log.info("Acciones en juego: historia de %d acciones lista", sum(1 for x in v1.values() if x))
+        return p, b, v1
+    except Exception as e:  # noqa: BLE001
+        log.error("Acciones en juego: no se pudo preparar (%s); hoy no se operan", e)
+        return None
+
+
+def abrir_orb(ctx: Contexto, prep) -> None:
+    p, b, v1 = prep
+    ctx.esperar_hasta(datetime.combine(ctx.hoy, time(9, 35, 8), NY))
+    simbolos = [s for s, x in v1.items() if x]
+    hoy5 = ctx.feed.hoy_5m(simbolos, ctx.hoy, ctx.reloj())
+    velas = {s: v for s, df in hoy5.items() if (v := sorb.primera_vela(df, ctx.hoy))}
+    notas = None
+    if p.filtro != "ninguno" and hasattr(ctx.feed, "cli"):
+        previos = sorb.candidatos(velas, v1, b, sorb.ParamsORB(**{**sorb.resumen_params(p), "n": p.n * 4, "filtro": "ninguno"}))
+        notas = sorb.notas_del_dia(ctx.feed.cli, previos["simbolo"].tolist() if len(previos) else [], ctx.hoy, ctx.reloj(),
+                                   calendario.sesion_anterior(ctx.hoy))
+    cand = sorb.candidatos(velas, v1, b, p, notas)
+    capital = ctx.libro.valor(precios_libro(ctx.libro))
+    ords = sorb.ordenes(cand, capital, p, ctx.hoy)
+    st = ctx.estado.setdefault("orb", {})
+    st.update({"enviado": True, "velas": len(velas), "candidatos": cand.round(4).to_dict("records") if len(cand) else [],
+               "ordenes": [{"simbolo": o.simbolo, "cantidad": o.cantidad, "entrada": o.stop, "stop": o.stop_perdida} for o in ords]})
+    if ords and not ctx.cfg.pausa:
+        for e in ctx.broker.enviar(ords, {o.simbolo: o.stop for o in ords}):
+            o = e.orden
+            log.info("Acciones en juego: %s %d %s con stop de entrada %.2f y protección %.2f → %s %s", o.accion, abs(o.cantidad),
+                     o.simbolo, o.stop, o.stop_perdida, e.estado, e.mensaje)
+    else:
+        log.info("Acciones en juego: sin órdenes (%d velas, %d candidatas)", len(velas), len(cand))
     ctx.guardar()
 
 
@@ -250,8 +326,12 @@ def jornada(cfg: Config, fase: str, broker=None, feed=None, reloj=None, dormir=_
             resumen["cuenta"] = broker.conectar()[:4] + "***"
             ctx.aplicar_ejecuciones()
             m = preparar_momentum(ctx)
+            prep_orb = preparar_orb(ctx)
             if m is not None and not cfg.pausa:
                 fijar_apertura(ctx, m)
+            if prep_orb is not None and reloj() < datetime.combine(hoy, time(10, 30), NY):
+                abrir_orb(ctx, prep_orb)
+            if m is not None and not cfg.pausa:
                 limite = FIN_MANANA if fase == "manana" else time(16, 0)
                 for t in momentum.DECISIONES:
                     if hora_de(hoy, t).time() > limite:
@@ -260,6 +340,7 @@ def jornada(cfg: Config, fase: str, broker=None, feed=None, reloj=None, dormir=_
                         continue            # decisión vieja (la corrida empezó tarde)
                     decidir_momentum(ctx, m, t)
             resumen["momentum"] = {k: v for k, v in ctx.estado.get("momentum", {}).items() if k != "historial"}
+            resumen["acciones_en_juego"] = ctx.estado.get("orb", {}).get("ordenes", [])
             if fase == "manana":
                 return {**resumen, "estado": "mañana terminada", "intradia": libro.intradia}
         if fase in ("tarde", "completa"):
@@ -276,7 +357,7 @@ def jornada(cfg: Config, fase: str, broker=None, feed=None, reloj=None, dormir=_
             elif fase == "tarde":
                 resumen["cuenta"] = broker.conectar()[:4] + "***"
             ctx.esperar_hasta(cierre - timedelta(minutes=cfg.minutos_antes_cierre))
-            if libro.intradia or ctx.estado.get("momentum", {}).get("decididas"):
+            if libro.intradia or ctx.estado.get("momentum", {}).get("decididas") or ctx.estado.get("orb", {}).get("ordenes"):
                 cerrar_intradia(ctx)
             r = operar.sesion(cfg, "normal" if not isinstance(broker, BrokerSimulado) else "simulado", broker=broker,
                               reloj=reloj, dormir=dormir, foto_fn=foto_fn, actualizar_fn=actualizar_fn, carpeta_bot=carpeta_bot,

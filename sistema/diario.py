@@ -79,6 +79,29 @@ def recalcular_estrategia() -> dict:
     return salida
 
 
+def base_acciones(hoy: date) -> int:
+    """Para acciones en juego: ATR(14), volumen promedio (14 d) y último cierre de cada acción del universo."""
+    import yfinance as yf
+    from sistema import universo
+    from sistema.config import DATOS
+    refrescar = hoy.weekday() == 5 or not universo.ARCHIVO.exists()
+    u = universo.cargar(refrescar=refrescar)
+    tick = u["ticker"].astype(str).tolist()
+    df = yf.download(tick, period="3mo", auto_adjust=False, progress=False, threads=True, group_by="column")
+    if df is None or df.empty:
+        raise RuntimeError("Yahoo no devolvió precios del universo")
+    h, l, c, v = df["High"], df["Low"], df["Close"], df["Volume"]
+    prev = c.shift(1)
+    tr = pd.concat([(h - l), (h - prev).abs(), (l - prev).abs()]).groupby(level=0).max()
+    base = pd.DataFrame({"atr14": tr.rolling(14, min_periods=10).mean().iloc[-1], "vol_media14": v.rolling(14, min_periods=10).mean().iloc[-1],
+                         "cierre": c.ffill().iloc[-1], "fecha": c.index[-1].date().isoformat()})
+    base.index.name = "ticker"
+    base = base.dropna(subset=["atr14", "cierre"]).round(4)
+    (DATOS / "intradia").mkdir(parents=True, exist_ok=True)
+    base.to_csv(DATOS / "intradia" / "base_acciones.csv")
+    return len(base)
+
+
 def valuar_libro(hoy: date) -> dict | None:
     if not (BOT / "estado.json").exists() or calendario.hora_cierre(hoy) is None:
         return None
@@ -112,6 +135,10 @@ def main() -> int:
     v = valuar_libro(hoy)
     if v:
         log.info("Libro valuado al cierre: %s", v)
+    try:
+        log.info("Base de acciones: %d acciones", base_acciones(hoy))
+    except Exception as e:  # noqa: BLE001
+        log.error("No se actualizó la base de acciones: %s", e)
     return 1 if errores else 0
 
 
