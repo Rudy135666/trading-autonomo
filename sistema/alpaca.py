@@ -80,10 +80,12 @@ class Alpaca:
             if not token:
                 break
         if not filas:
-            return pd.DataFrame(columns=["o", "h", "l", "c", "v"])
+            return pd.DataFrame(columns=["o", "h", "l", "c", "v", "vw"])
         df = pd.DataFrame(filas)
         df.index = pd.to_datetime(df.pop("t"), utc=True).dt.tz_convert("America/New_York")
-        return df[["o", "h", "l", "c", "v"]].astype("float64")
+        if "vw" not in df:
+            df["vw"] = df["c"]
+        return df[["o", "h", "l", "c", "v", "vw"]].astype("float64")
 
     def barras_varias(self, simbolos: list[str], inicio: str, fin: str | None = None, minutos: int = 1,
                       feed: str = "iex") -> dict[str, pd.DataFrame]:
@@ -108,7 +110,9 @@ class Alpaca:
         for s, b in out.items():
             df = pd.DataFrame(b)
             df.index = pd.to_datetime(df.pop("t"), utc=True).dt.tz_convert("America/New_York")
-            salida[s] = df[["o", "h", "l", "c", "v"]].astype("float64")
+            if "vw" not in df:
+                df["vw"] = df["c"]
+            salida[s] = df[["o", "h", "l", "c", "v", "vw"]].astype("float64")
         return salida
 
     # --- noticias ------------------------------------------------------------------
