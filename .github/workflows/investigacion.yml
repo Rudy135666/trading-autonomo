@@ -31,11 +31,12 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if git ls-remote --exit-code --heads origin datos-investigacion; then
-            git fetch -q origin datos-investigacion:datos-investigacion
+          if git fetch -q origin +refs/heads/datos-investigacion:refs/heads/datos-investigacion 2> error.txt; then
             git worktree add salida datos-investigacion
-          else
+          elif grep -qi "couldn't find remote ref" error.txt; then
             git worktree add --orphan -b datos-investigacion salida
+          else
+            cat error.txt; exit 1
           fi
       - name: Descargar
         timeout-minutes: 320
