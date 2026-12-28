@@ -1,0 +1,11 @@
+{
+ "_nota": "Apagado hasta terminar la investigación con 10 años de datos de Alpaca (investigacion/orb.py). Los parámetros se fijarán con 2016-2021 y se validarán con 2022-2026.",
+ "activo": false,
+ "n": 3,
+ "stop_atr": 0.10,
+ "rvol_min": 1.0,
+ "riesgo": 0.01,
+ "lev_max": 2.0,
+ "filtro": "ninguno",
+ "cortos": true
+}
