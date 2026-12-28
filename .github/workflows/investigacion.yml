@@ -1,0 +1,51 @@
+name: Investigación - datos de acciones
+
+# Baja barras de 5 minutos y noticias de Alpaca para la investigación intradía y guarda los resúmenes en la
+# rama datos-investigacion (no en main). Se corre a mano; si se corta, la siguiente corrida continúa.
+on:
+  workflow_dispatch:
+    inputs:
+      paso:
+        type: choice
+        options: [todo, barras, noticias, universo]
+        default: todo
+
+permissions:
+  contents: write
+
+jobs:
+  datos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    env:
+      ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
+      ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -q -r requirements.txt pyarrow lxml html5lib
+      - name: Rama de datos
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin datos-investigacion; then
+            git fetch -q origin datos-investigacion:datos-investigacion
+            git worktree add salida datos-investigacion
+          else
+            git worktree add --orphan -b datos-investigacion salida
+          fi
+      - name: Descargar
+        timeout-minutes: 320
+        run: python -m investigacion.datos_acciones --paso ${{ inputs.paso }} --salida salida
+      - name: Guardar en la rama datos-investigacion
+        if: always()
+        run: |
+          cd salida
+          git add -A
+          if git diff --cached --quiet; then echo "Sin cambios"; exit 0; fi
+          git commit -q -m "Datos de investigación ($(date -u +%F))"
+          for i in 1 2 3; do git push -q origin datos-investigacion && exit 0; sleep 10; done
+          exit 1
